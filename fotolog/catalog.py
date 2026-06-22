@@ -67,33 +67,54 @@ class Catalog:
         return self.bst.nearest_search(ts)
 
     def next_of(self, photo_id: int) -> Optional[Photo]:
-        """Sucessor cronológico da foto com aquele id."""
+        """Sucessor cronológico da foto com aquele id (com subida pelo pai corrigida)."""
         photo = self.get_by_id(photo_id)
         if not photo or self.bst.empty():
             return None
 
-        # Busca o nó correspondente na árvore para usar o ponteiro parent
-        node = self.bst._tree.search_iterative(photo)[1]
-        succ_node = self.bst._tree.successor(node)
+        # Localiza o nó real dentro da árvore
+        _, node, _ = self.bst._tree.search(photo)
+        if not node:
+            return None
 
-        # O método successor original da árvore base pode retornar o próprio nó
-        # se não houver sucessor real, validamos isso aqui:
-        if succ_node and succ_node.data() != photo:
-            return succ_node.data()
-        return None
+        # Caso 1: Se o nó tem sub-árvore direita, o sucessor é o mínimo dessa sub-árvore
+        if node.has_right_child():
+            return self.bst._tree.minimum(node.right_node()).data()
+
+        # Caso 2: Se não tem filho direito, subimos pelo pai até encontrar um nó
+        # que seja o filho esquerdo do seu respectivo pai.
+        current = node
+        parent = node.parent_node()
+        while parent and current == parent.right_node():
+            current = parent
+            parent = parent.parent_node()
+
+        return parent.data() if parent else None
 
     def prev_of(self, photo_id: int) -> Optional[Photo]:
-        """Predecessor cronológico da foto com aquele id."""
+        """Predecessor cronológico da foto com aquele id (com subida pelo pai corrigida)."""
         photo = self.get_by_id(photo_id)
         if not photo or self.bst.empty():
             return None
 
-        node = self.bst._tree.search_iterative(photo)[1]
-        pred_node = self.bst._tree.predecessor(node)
+        # Localiza o nó real dentro da árvore
+        _, node, _ = self.bst._tree.search(photo)
+        if not node:
+            return None
 
-        if pred_node and pred_node.data() != photo:
-            return pred_node.data()
-        return None
+        # Caso 1: Se o nó tem sub-árvore esquerda, o predecessor é o máximo dessa sub-árvore
+        if node.has_left_child():
+            return self.bst._tree.maximum(node.left_node()).data()
+
+        # Caso 2: Se não tem filho esquerdo, subimos pelo pai até encontrar um nó
+        # que seja o filho direito do seu respectivo pai.
+        current = node
+        parent = node.parent_node()
+        while parent and current == parent.left_node():
+            current = parent
+            parent = parent.parent_node()
+
+        return parent.data() if parent else None
 
     def remove_range(self, ts1_val, ts2_val) -> int:
         """Remove em lote todas as fotos no intervalo, mantendo a consistência."""

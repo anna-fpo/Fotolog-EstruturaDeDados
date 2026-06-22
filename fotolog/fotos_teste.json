@@ -1,0 +1,30 @@
+[
+    {
+        "id": 1,
+        "ts": 1718928000,
+        "path": "/imagens/verao_praia.jpg",
+        "tags": ["mar", "ferias"],
+        "rating": 5
+    },
+    {
+        "id": 2,
+        "ts": "2024-06-22 14:00:00",
+        "path": "/imagens/surf_campeonato.jpg",
+        "tags": ["surf", "desporto"],
+        "rating": 4
+    },
+    {
+        "id": 3,
+        "ts": "2026-01-01",
+        "path": "/imagens/ano_novo_familia.jpg",
+        "tags": ["familia"],
+        "rating": 5
+    },
+    {
+        "id": 1,
+        "ts": 1735689600,
+        "path": "/imagens/foto_corrompida_id_repetido.jpg",
+        "tags": ["erro"],
+        "rating": 1
+    }
+]
